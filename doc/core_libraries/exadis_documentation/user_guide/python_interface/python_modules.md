@@ -424,11 +424,21 @@ sim.run(N, state)
 
 `SimulateNetwork` is a flexible, python-based driver that allows for the use and inter-operability of OpenDiS modules (e.g. `pyexadis` modules can be mixed with other OpenDiS modules), and for interactive data visualization and manipulation.
 
-Note that when using `SimulateNetwork` however, ExaDiS simulation modules may suffer some performance hit (compared to a native C++ driven simulation) due to data flow through the python pipeline. This may be particularly apparent when running on GPU. This overhead is generally reasonable (e.g. 20%) and allows for a great flexibility of the code. If maximum performance is desired, it is advised to use the `SimulateNetworkPerf` driver instead.
-
-Currently, the two following stopping criteria are available:
+The following stopping criteria are available:
 - `max_step`: maximum simulation step number to reach (across all loading instances)
 - `num_steps`: number of simulation steps to perform for the current loading instance
+- `max_strain`: maximum (total) strain to reach for the simulation
+
+The driver provides several formats to output the dislocation configurations, which can be specified using option `write_format=[...]`. Dislocation configurations are written at frequency `write_freq`. Several formats can be specified simultaneously. Available formats are:
+- `data`: legacy ParaDiS/OpenDiS data file (.data)
+- `h5`: OpenDiS HDF5 file (.h5, .hdf5)
+- `json`: OpenDiS JSON file (.json)
+- `ca`: Crystal Analysis file (.ca)
+- `vtk`: VTK file (.vtk)
+
+If not specified, `write_format=['data']` by default.
+
+Note that when using `SimulateNetwork`, ExaDiS simulation modules may suffer some performance hit (compared to a native C++ driven simulation) due to data flow through the python pipeline. This may be particularly apparent when running on GPU. This overhead is generally reasonable (e.g. 20%) and allows for a great flexibility of the code. If maximum performance is desired, it is advised to use the `SimulateNetworkPerf` driver instead.
 
 
 #### `SimulateNetworkPerf`
@@ -444,7 +454,7 @@ Similar to the backend C++ driver, `SimulateNetworkPerf` provides several ways f
 - `max_time`: maximum physical simulation time (cumulative time step sizes) in s to reach for the simulation
 - `max_walltime`: maximum wall-clock (execution) time in s to reach for the simulation
 
-`SimulateNetworkPerf` provides an option to specify the simulation properties to be written in the output property file `{write_dir}/stress_strain_dens.dat` at frequency `propfreq`. This can be specified by passing a list of properties to `SimulateNetworkPerf` using argument `out_props=[...]`. Available properties are:
+`SimulateNetworkPerf` provides an option to specify the simulation properties to be written in the output property file `{write_dir}/stress_strain_dens.dat` at frequency `print_freq`. This can be specified by passing a list of properties to `SimulateNetworkPerf` using argument `out_props=[...]`. Available properties are:
 - `step`: simulation step number
 - `strain`: uniaxial strain
 - `stress`: uniaxial stress
@@ -459,6 +469,8 @@ Similar to the backend C++ driver, `SimulateNetworkPerf` provides several ways f
 - `allstress`: all components of the applied stress tensor
 
 If not specified, `out_props=['step', 'strain', 'stress', 'density']` by default.
+
+Available formats to output the dislocation configurations are the same as in `SimulateNetwork`.
 
 
 ### Utility functions
@@ -553,3 +565,20 @@ A set of utility functions are provided in file `python/pyexadis_utils.py`. Avai
     - `vtkfile`: path of the vtk file to write
     - `segprops`: dictionary of additional segments property fields ("name": values) to write
     - `pbc_wrap`: wrap dislocation segments into primary volume
+
+* `write_ca(N: DisNetManager, cafile: str, crystal: str, Rorient: np.ndarray=np.eye(3), scale: float=1.0)`: Write dislocation network in ca format
+    - `N`: `DisNetManager` object
+    - `cafile`: path of ca file to write
+    - `crystal`: crystal structure of the dislocation network
+    - `Rorient`: crystial orientation matrix
+    - `scale`: scale factor to apply to the dislocation network (e.g. to convert to physical lengths)
+
+* `write_hdf5(N, filename, compression='gzip', metadata=None)`: Write DisNetManager data to HDF5 file
+    - `N`: `DisNetManager` object
+    - `filename`: path of hdf5 file to write
+    - `compression`: compression format to use
+    - `metadata`: optional metadata to include in the hdf5 file
+
+* `read_hdf5(filename, return_metadata=False)`: Read DisNetManager data from HDF5 file
+    - `filename`: path of the hdf5 file to read
+    - `return_metadata`: return the metadata included in the hdf5 file
