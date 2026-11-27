@@ -771,10 +771,12 @@ General Classes
 
       :returns: Plastic strain array, plastic spin array, dislocation density
 
-   .. py:method:: physical_links()
+   .. py:method:: physical_links(physical_nodes=[])
       :noindex:
 
       Parse the dislocation network into physical dislocation links.
+
+      :param physical_nodes: Optional flag array indicating which node is a physical node. Will use the internal physical node definition if not provided.
 
       :rtype: DisLinks
 
