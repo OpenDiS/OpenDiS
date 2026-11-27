@@ -88,7 +88,8 @@ class DisNetManager:
         """import DisNet data
         """
         G = self.get_disnet()
-        return G.import_data(data)
+        G.import_data(data)
+        return self
 
     def write_json(self, filename):
         """Write DisNetManager data to JSON file
@@ -129,6 +130,7 @@ class DisNetManager:
                 dtype = int if key in int_fields else float
                 data[group][key] = np.array(data[group][key], dtype=dtype)
         self.import_data(data)
+        return self
 
     @property
     def G(self):
